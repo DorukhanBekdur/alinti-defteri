@@ -19,7 +19,7 @@ Chrome eklentisi · Manifest V3 · TypeScript · Framework'süz arayüz
 
 ---
 
-## Neden?
+## Neden ?
 
 Bir yazıdan alıntı kopyaladığında genellikle yalnızca metni alırsın; nereden aldığını birkaç gün sonra bulamazsın. Alıntı Defteri metni **adresi ve başlığıyla** birlikte kaydeder. **Kaynağa git** dediğinde sayfayı açıp alıntıladığın cümleye kaydırarak vurgular.
 
