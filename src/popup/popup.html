@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Alıntı Defteri</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <img src="icons/icon32.png" alt="" width="20" height="20" />
+        <h1>Alıntı Defteri</h1>
+        <span id="count" class="count"></span>
+      </div>
+      <div class="menu">
+        <button id="selectToggle" class="ghost" title="Birden fazla not seç">Seç</button>
+        <button id="exportMd" class="ghost" title="Markdown olarak indir">.md</button>
+        <button id="exportJson" class="ghost" title="Yedek al (JSON)">Yedekle</button>
+        <button id="importBtn" class="ghost" title="Yedekten geri yükle">Yükle</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="search" type="search" placeholder="Notlarda, etiketlerde ara…" autocomplete="off" />
+      <div class="scope" role="tablist">
+        <button id="scopePage" role="tab" class="active">Bu sayfa</button>
+        <button id="scopeAll" role="tab">Tümü</button>
+      </div>
+    </div>
+
+    <div id="bulkbar" class="bulkbar" hidden>
+      <button id="bulkAll" class="ghost">Tümünü seç</button>
+      <span id="bulkCount" class="bulk-count">0 seçili</span>
+      <span class="spacer"></span>
+      <button id="bulkPin" class="ghost" title="Seçilenleri sabitle">Sabitle</button>
+      <button id="bulkUnpin" class="ghost" title="Seçilenlerin sabitlemesini kaldır">Sabiti kaldır</button>
+      <button id="bulkMd" class="ghost" title="Seçilenleri Markdown olarak indir">.md</button>
+      <button id="bulkDelete" class="ghost danger" title="Seçilenleri sil">Sil</button>
+    </div>
+
+    <main id="list" class="list" aria-live="polite"></main>
+
+    <footer class="hint">
+      Metni seç → sağ tık → <b>Seçili metni not al</b> &nbsp;·&nbsp; ya da <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
