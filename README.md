@@ -1,50 +1,166 @@
+<div align="center">
+
+<img src="public/icons/icon128.png" alt="Alıntı Defteri simgesi" width="96" height="96">
+
 # Alıntı Defteri
 
-Web'de okuduğun bir metni seçip tek hareketle **kaynağıyla birlikte** kaydeden Chrome eklentisi (Manifest V3).
+**Web'de okuduğun bir metni seç, tek hareketle kaynağıyla birlikte kaydet.**
+Etiketle, ara, sırala ve Markdown olarak dışa aktar. Verilerin yalnızca kendi tarayıcında kalır.
 
-## Özellikler (v0.2)
+Chrome eklentisi · Manifest V3 · TypeScript · Framework'süz arayüz
 
-- **Hızlı kaydetme:** Metni seçtikten sonra sağ tıklayıp *Seçili metni not al* diyebilir ya da `Alt+Shift+S` kısayolunu kullanabilirsin. Satır sonları korunur ve iframe içindeki seçimler de çalışır.
-- **Kaynağa geri dönüş:** Not kartındaki link sayfayı açar, alıntıladığın metne kaydırır ve vurgular. Bunun için Chrome'un *Text Fragment* özelliği kullanılıyor.
-- **Yorum ve etiketler:** Notları düzenleyebilirsin; `Ctrl+Enter` kaydeder, `Esc` vazgeçer. Bir etikete tıklayınca o etikete göre filtreleme yapılır.
-- **Arama:** Metin, yorum, başlık ve URL içinde arar. `#etiket` yazarak sadece etiketlerde arama yapabilirsin. *Bu sayfa / Tümü* geçişi de var.
-- **Dışa aktarma:** Notlar Markdown olarak dışa aktarılır (Obsidian/Notion uyumlu, sayfaya göre gruplu). JSON yedek alıp geri yükleme de destekleniyor.
-- **Sabitleme:** *Sabitle* ile bir not listenin en üstünde kalır (📌).
-- **Elle sıralama:** Kartın sağ üstündeki `⋮⋮` tutamacından sürükleyip bırakarak notları istediğin sıraya diz. Sabitli ve sabitsiz notlar kendi gruplarında sıralanır; arama yaparken sürükleme kapalıdır. Yeni notlar her zaman en üstte başlar.
-- **Toplu seçim:** *Seç* ile moda gir; notları işaretleyip (ya da *Tümünü seç*) toplu sabitle, sabitlemesini kaldır, Markdown olarak indir veya sil (iki adımlı onay). İşlemler yalnızca ekranda görünen seçili notlara uygulanır.
-- Açık/koyu tema ve `Alt+Shift+N` ile popup'ı açma.
+<br>
 
-## Kurulum (geliştirici)
+<img src="docs/screenshots/acik.png" alt="Açık temada not listesi" width="300">
+&nbsp;&nbsp;
+<img src="docs/screenshots/koyu.png" alt="Koyu temada not listesi" width="300">
+
+</div>
+
+---
+
+## Neden?
+
+Bir yazıdan alıntı kopyaladığında genellikle yalnızca metni alırsın; nereden aldığını birkaç gün sonra bulamazsın. Alıntı Defteri metni **adresi ve başlığıyla** birlikte kaydeder. **Kaynağa git** dediğinde sayfayı açıp alıntıladığın cümleye kaydırarak vurgular.
+
+## Özellikler
+
+**Kaydetme**
+- Metni seçip **sağ tık → Seçili metni not al** ya da **`Alt+Shift+S`** ile kaydet.
+- Satır sonları korunur; `iframe` içindeki seçimler de çalışır.
+- Sayfada küçük bir "Not kaydedildi ✓" bildirimi görünür.
+
+**Kaynağa dönüş**
+- Not kartındaki kaynak linki, sayfayı açıp alıntıya kaydırır ve vurgular (Chrome'un *Text Fragment* özelliği).
+- Alıntı birden çok paragrafa yayılsa bile çalışır.
+
+**Düzenleme ve düzen**
+- Her nota **yorum** ve **etiket** ekle (`Ctrl+Enter` kaydeder, `Esc` vazgeçer).
+- **Sabitle** 📌 ile önemli notlar listenin en üstünde kalır.
+- Kartın sağ üstündeki **`⋮⋮`** tutamacından **sürükleyip bırakarak** notları istediğin sıraya diz. Sabitli ve sabitsiz notlar kendi gruplarında sıralanır; yeni notlar her zaman en üstte başlar.
+- **Toplu seçim:** *Seç* ile moda gir; seçili notları toplu sabitle, Markdown olarak indir ya da sil (iki adımlı onay). İşlemler yalnızca ekranda görünen seçili notlara uygulanır.
+
+**Bulma**
+- Metin, yorum, başlık, adres ve etiketlerde arar; Türkçe büyük/küçük harf duyarsızdır (`İ/i`, `I/ı`).
+- `#etiket` yazarak yalnızca etiketlerde ara; bir etikete tıklayınca o etikete göre süzülür.
+- **Bu sayfa / Tümü** geçişiyle yalnızca açık sayfanın notlarını gör.
+
+**Dışa aktarma ve yedek**
+- **Markdown** (Obsidian / Notion uyumlu, sayfaya göre gruplu).
+- **JSON yedeği** al, istediğin zaman geri yükle.
+- Kartlardaki **Kopyala** düğmesi, alıntıyı kaynak linkiyle Markdown olarak panoya koyar.
+
+**Görünüm**
+- Açık ve koyu tema (sistem ayarını izler).
+- `Alt+Shift+N` ile popup'ı klavyeden aç.
+
+<div align="center">
+<img src="docs/screenshots/secim.png" alt="Toplu seçim modu" width="300">
+<br><sub>Toplu seçim modu</sub>
+</div>
+
+## Kurulum
+
+Eklenti henüz Chrome Web Store'da değil; kaynak koddan kurulur. **Node.js 18 veya üzeri** gerekir.
 
 ```bash
+git clone https://github.com/DorukhanBekdur/alinti-defteri.git
+cd alinti-defteri
 npm install
-npm run build      # dist/ klasörünü üretir
-npm run dev        # izleme modu
-npm run check      # tip kontrolü + testler + build
-npm run e2e        # eklentiyi gerçek Chromium'a yükleyip uçtan uca dener
+npm run build        # dist/ klasörünü üretir
 ```
 
-`npm run e2e` için bir Chromium gerekir (Playwright önbelleğinden otomatik bulunur; yoksa `CHROMIUM_PATH` ver).
-Native sağ tık menüsü ve kısayol dışarıdan tetiklenemediği için test, `dist/` kopyasına dinleyicileri dışarı açan bir kanca ekler; `dist/` değişmez.
+Ardından Chrome'da:
 
-Ardından Chrome'da şu adımları izle:
-1. `chrome://extensions` adresini aç ve **Geliştirici modu**nu etkinleştir.
-2. **Paketlenmemiş öğe yükle** butonuna tıklayıp `dist/` klasörünü seç.
-3. Kod değiştirdikten sonra eklenti kartındaki ↻ simgesine bas.
+1. `chrome://extensions` adresini aç.
+2. Sağ üstten **Geliştirici modu**nu etkinleştir.
+3. **Paketlenmemiş öğe yükle** düğmesine bas ve projedeki **`dist/`** klasörünü seç.
+4. İstersen eklenti simgesini araç çubuğuna sabitle (🧩 menüsünden).
 
-## Mimari
+> Kodu güncelledikten sonra `npm run build` çalıştırıp eklenti kartındaki **↻** simgesine bas.
+
+## Kullanım
+
+| Yapmak istediğin | Nasıl |
+|---|---|
+| Metni kaydetmek | Metni seç → sağ tık → **Seçili metni not al** ya da `Alt+Shift+S` |
+| Notlarını görmek | Araç çubuğundaki simgeye tıkla ya da `Alt+Shift+N` |
+| Kaynağa dönmek | Kartın başlığına (kaynak linkine) tıkla |
+| Yorum / etiket eklemek | Kartta ✏️ düzenle simgesi → alanları doldur → `Ctrl+Enter` |
+| Üste sabitlemek | Kartta 📌 simgesi |
+| Sıralamak | `⋮⋮` tutamacından sürükle (arama yaparken kapalıdır) |
+| Birçok notla işlem yapmak | Üstte **Seç** → notları işaretle → eylem çubuğu |
+| Silmek | 🗑️ simgesi → **Emin misin?** yazısı çıkınca tekrar tıkla |
+| Yedek almak / yüklemek | Üstte **Yedekle** / **Yükle** |
+
+Kısayolları `chrome://extensions/shortcuts` adresinden değiştirebilirsin.
+
+### Dışa aktarma çıktısı
+
+```markdown
+# Notlarım
+
+_Dışa aktarma: 07.12.2026 17:52 · 1 not_
+
+## [Yazılım Mühendisliği](https://ornek.com/yazilim)
+
+> Yazılım bitmez; yalnızca bırakılır.
+
+Toplantıda anlat
+
+<sub>[Kaynağa git](https://ornek.com/yazilim#:~:text=Yaz%C4%B1l%C4%B1m%20bitmez%3B%20yaln%C4%B1zca%20b%C4%B1rak%C4%B1l%C4%B1r.) · 07.12.2026 17:52 · #mühendislik #okuma</sub>
+
+---
+```
+
+## Gizlilik
+
+- Notlar yalnızca **tarayıcının yerel deposunda** (`chrome.storage.local`) tutulur.
+- Eklenti **hiçbir sunucuya veri göndermez**; kodda ağ isteği yoktur.
+- Hesap, analitik ya da izleme yoktur.
+
+### İstenen izinler
+
+| İzin | Neden gerekli |
+|---|---|
+| `contextMenus` | Sağ tık menüsündeki **Seçili metni not al** öğesi |
+| `activeTab` | Yalnızca sen kaydetme komutunu verdiğinde, o sekmedeki seçimi okumak |
+| `scripting` | Seçili metni sayfadan okumak ve kaydedildi bildirimini göstermek |
+| `storage`, `unlimitedStorage` | Notları yerel olarak saklamak (çok sayıda not için kota sınırı olmasın diye) |
+
+Eklenti belirli sitelere kalıcı erişim (`host_permissions`) **istemez**; sayfaya yalnızca sen kaydetme komutunu verdiğinde erişir.
+
+## Bilinen sınırlamalar
+
+- **`chrome://` gibi iç sayfalarda** Chrome, eklentiye sayfanın adresini ve başlığını vermez. Bu sayfalardan alınan notlar kaydedilir ancak kaynaksız olur ("Kaynak bilinmiyor" görünür) ve **Kaynağa git** linki çalışmaz.
+- **Kaynağa kaydırma** Chrome'un *Text Fragment* özelliğine dayanır. Sayfa içeriği sonradan değiştiyse (dinamik sayfalar) ya da metin bulunamazsa sayfa yine açılır, ama vurgu yapılmaz.
+- Senkronizasyon yoktur; notlar cihaza özeldir. Cihazlar arası taşımak için JSON yedeğini kullan.
+
+## Geliştirme
+
+```bash
+npm run dev          # izleme modu (değişiklikte yeniden derler)
+npm run typecheck    # TypeScript tip kontrolü
+npm test             # birim testleri (Vitest)
+npm run e2e          # eklentiyi gerçek bir Chromium'a yükleyip uçtan uca dener
+npm run check        # tip kontrolü + testler + build
+```
+
+### Mimari
 
 ```
 src/
   background/index.ts   Service worker: sağ tık menüsü, kısayol, seçimi okuma, bildirim
-  popup/                Arayüz (vanilla TS, framework yok)
+  popup/                Arayüz (vanilla TS, framework yok): popup.ts, popup.html, popup.css
   shared/
-    types.ts            Note modeli, doğrulama, etiket/URL yardımcıları
+    types.ts            Note modeli, doğrulama, sıralama, etiket/URL yardımcıları
     storage.ts          chrome.storage.local erişim katmanı
-    markdown.ts         Markdown dışa aktarma
+    markdown.ts         Markdown dışa aktarma ve kopyalama
     textFragment.ts     #:~:text= linkleri
-tests/                  Vitest birim testleri
-public/                 manifest.json ve ikonlar
+public/                 manifest.json ve simgeler
+scripts/                Simge ve ekran görüntüsü üreten yardımcı betikler
+tests/                  Birim testleri (Vitest) ve e2e/ (Playwright)
+docs/screenshots/       README görselleri
 build.mjs               esbuild derleme betiği
 ```
 
@@ -53,7 +169,36 @@ build.mjs               esbuild derleme betiği
 - **Her not ayrı bir anahtarda tutulur** (`note:<id>`). Tüm notlar tek bir dizide olsaydı, popup ile service worker aynı anda yazdığında biri diğerinin değişikliğini ezebilirdi.
 - **Minimum izin:** `host_permissions` istenmiyor. Sayfaya sadece kullanıcı eyleminden sonra, `activeTab` + `scripting` ile erişiliyor. Bu sayede Web Store incelemesi kolaylaşıyor ve kullanıcıya "tüm sitelerdeki verilerinizi okuyabilir" uyarısı gösterilmiyor.
 - **XSS güvenliği:** Kullanıcı içeriği DOM'a yalnızca `textContent` ile yazılıyor, `innerHTML` hiç kullanılmıyor.
+- **Sıralama:** Elle sıralama `order` alanıyla tutulur; her taşımada liste baştan numaralandırılır, böylece kayan nokta hassasiyeti sorunu çıkmaz. Yeni notlarda `order` olmadığı için `createdAt` esas alınır ve hepsinin üstünde çıkar.
 - Depolama katmanı tek bir modülde toplandı. İleride senkronizasyon ya da bir backend eklemek için yalnızca `storage.ts` dosyasının değişmesi yeterli olacak.
+
+### Veri modeli
+
+| Alan | Tür | Açıklama |
+|---|---|---|
+| `id` | `string` | Benzersiz kimlik (UUID) |
+| `text` | `string` | Sayfadan seçilen metin |
+| `comment` | `string` | Senin yorumun |
+| `url` | `string` | Kaynak sayfa (`#hash` olmadan) |
+| `title` | `string` | Kaynak sayfa başlığı |
+| `tags` | `string[]` | Etiketler (küçük harf, tekrarsız) |
+| `createdAt`, `updatedAt` | `number` | Zaman damgaları (ms) |
+| `pinned` | `boolean?` | Üstte sabit mi |
+| `order` | `number?` | Elle sıralama değeri (büyük olan üstte) |
+
+### Testler
+
+- **Birim testleri** (`tests/*.test.ts`): depolama, arka plan betiği, popup arayüzü (jsdom) ve uç durumlar; `chrome` API'si bellekte taklit edilir.
+- **Uçtan uca testler** (`tests/e2e/run.mjs`): eklenti gerçek bir Chromium'a yüklenir; kaydetme, kaynağa kaydırma, düzenleme, sürükle-bırak, toplu seçim, yedekleme ve indirme akışları çalıştırılır. Bir Chromium gerekir (Playwright önbelleğinden bulunur; yoksa `CHROMIUM_PATH` ver).
+  Tarayıcının yerel sağ tık menüsü ve klavye kısayolu dışarıdan tetiklenemediği için test, `dist/` kopyasına dinleyicileri dışarı açan bir kanca ekler; `dist/` klasörünün kendisi değişmez.
+
+### Görselleri yenileme
+
+```bash
+npm run build
+node scripts/make-icons.mjs        # scripts/icon.svg → public/icons/*.png
+node scripts/make-screenshots.mjs  # docs/screenshots/*.png
+```
 
 ## Yol haritası
 
@@ -64,3 +209,11 @@ build.mjs               esbuild derleme betiği
 - [ ] **Yapay zekâ özelliği:** Seçilen metnin özetini çıkarma ve otomatik etiket önerme
 - [ ] **i18n:** `_locales/tr`, `_locales/en`
 - [ ] **CI ve yayın:** GitHub Actions + Chrome Web Store
+
+## Katkı
+
+Hata bildirimi ve öneriler için bir issue açabilirsin. Değişiklik göndermeden önce `npm run check` ile `npm run e2e` komutlarının geçtiğinden emin ol.
+
+## Lisans
+
+[MIT](LICENSE) © 2026 Dorukhan Bekdur. Kodu özgürce kullanabilir, değiştirebilir ve dağıtabilirsin.

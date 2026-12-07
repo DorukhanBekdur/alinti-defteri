@@ -1,24 +1,12 @@
 // scripts/icon.svg dosyasından public/icons/*.png üretir. Kullanım: node scripts/make-icons.mjs
 // Bir Chromium gerekir (Playwright önbelleğinden bulunur; yoksa CHROMIUM_PATH ver).
 import { chromium } from 'playwright-core';
-import { readFile, readdir } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import os from 'node:os';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { findChromium } from './chromium.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const svg = await readFile(path.join(root, 'scripts/icon.svg'), 'utf8');
-
-async function findChromium() {
-  if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
-  const cache = path.join(os.homedir(), 'Library/Caches/ms-playwright');
-  const dirs = existsSync(cache) ? (await readdir(cache)).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse() : [];
-  for (const d of dirs) {
-    const p = path.join(cache, d, 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing');
-    if (existsSync(p)) return p;
-  }
-  throw new Error('Chromium bulunamadı. CHROMIUM_PATH ortam değişkenini ayarla.');
-}
 
 const browser = await chromium.launch({ executablePath: await findChromium(), args: ['--headless=new'] });
 for (const size of [16, 32, 48, 128]) {
