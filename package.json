@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run typecheck && npm test && npm run build",
-    "e2e": "node build.mjs && node tests/e2e/run.mjs"
+    "e2e": "node build.mjs && node tests/e2e/run.mjs",
+    "pack": "node scripts/pack.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.287",
