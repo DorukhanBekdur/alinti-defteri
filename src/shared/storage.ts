@@ -8,6 +8,14 @@ import { compareNotes, isNote, normalizeUrl, type NewNote, type Note, type NoteP
 const PREFIX = 'note:';
 const keyOf = (id: string) => PREFIX + id;
 
+/** Silinen notlar ayrı önekle tutulur; böylece not listesi, arama ve yedek onları görmez. */
+const TRASH_PREFIX = 'trash:';
+const trashKeyOf = (id: string) => TRASH_PREFIX + id;
+export const TRASH_DAYS = 30;
+const TRASH_TTL = TRASH_DAYS * 24 * 60 * 60 * 1000;
+
+export type TrashedNote = Note & { deletedAt: number };
+
 export async function listNotes(): Promise<Note[]> {
   const all = await chrome.storage.local.get(null);
   return Object.entries(all)
@@ -42,12 +50,44 @@ export async function updateNote(id: string, patch: NotePatch): Promise<Note | n
 }
 
 export async function deleteNote(id: string): Promise<void> {
-  await chrome.storage.local.remove(keyOf(id));
+  await deleteNotes([id]);
 }
 
-/** Birden çok notu tek yazmada siler. */
+/** Notları geri dönüşüm kutusuna taşır. Önce kopya yazılır, sonra asıl silinir (yarıda kalırsa veri kaybolmaz). */
 export async function deleteNotes(ids: string[]): Promise<void> {
-  if (ids.length) await chrome.storage.local.remove(ids.map(keyOf));
+  if (!ids.length) return;
+  const found = await chrome.storage.local.get(ids.map(keyOf));
+  const deletedAt = Date.now();
+  const trashed = Object.fromEntries(
+    Object.values(found).filter(isNote).map((n) => [trashKeyOf(n.id), { ...n, deletedAt }]),
+  );
+  if (Object.keys(trashed).length) await chrome.storage.local.set(trashed);
+  await chrome.storage.local.remove(ids.map(keyOf));
+}
+
+/** Kutudaki notlar, en son silinen en üstte. Süresi dolanlar bu sırada kalıcı olarak silinir. */
+export async function listTrash(): Promise<TrashedNote[]> {
+  const all = await chrome.storage.local.get(null);
+  const trashed = Object.entries(all)
+    .filter(([key, value]) => key.startsWith(TRASH_PREFIX) && isNote(value))
+    .map(([, value]) => value as TrashedNote);
+  const limit = Date.now() - TRASH_TTL;
+  await purgeNotes(trashed.filter((n) => !(n.deletedAt > limit)).map((n) => n.id));
+  return trashed.filter((n) => n.deletedAt > limit).sort((a, b) => b.deletedAt - a.deletedAt);
+}
+
+export async function restoreNote(id: string): Promise<void> {
+  const key = trashKeyOf(id);
+  const current = (await chrome.storage.local.get(key))[key];
+  if (!isNote(current)) return;
+  const { deletedAt: _, ...note } = current as TrashedNote;
+  await chrome.storage.local.set({ [keyOf(id)]: note });
+  await chrome.storage.local.remove(key);
+}
+
+/** Kutudan kalıcı olarak siler. */
+export async function purgeNotes(ids: string[]): Promise<void> {
+  if (ids.length) await chrome.storage.local.remove(ids.map(trashKeyOf));
 }
 
 /** Aynı değişikliği birden çok nota tek yazmada uygular. Güncellenen not sayısını döner. */
@@ -86,11 +126,12 @@ export async function importNotes(data: unknown): Promise<number> {
   if (valid.length === 0) return 0;
   const entries = Object.fromEntries(valid.map((n) => [keyOf(n.id), n]));
   await chrome.storage.local.set(entries);
+  await purgeNotes(valid.map((n) => n.id)); // yedekten dönen not kutuda da kalmasın
   return valid.length;
 }
 
 export function onNotesChanged(callback: () => void): void {
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && Object.keys(changes).some((k) => k.startsWith(PREFIX))) callback();
+    if (area === 'local' && Object.keys(changes).some((k) => k.startsWith(PREFIX) || k.startsWith(TRASH_PREFIX))) callback();
   });
 }

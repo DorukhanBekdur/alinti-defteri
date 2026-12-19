@@ -47,28 +47,11 @@ describe('listeleme', () => {
     expect($('#count').textContent).toBe('');
   });
 
-  it('bu sayfada not varsa önce yalnızca onları gösterir; en yeni en üstte', async () => {
+  it('tüm notları gösterir; en yeni en üstte', async () => {
     await seed();
-    await openPopup('https://ornek.com/a#baska-bolum');
-    expect(cards().map((c) => c.querySelector('blockquote')!.textContent)).toEqual(['Üçüncü alıntı', 'Birinci alıntı']);
-    expect($('#scopePage').classList.contains('active')).toBe(true);
+    await openPopup();
+    expect(cards().map((c) => c.querySelector('blockquote')!.textContent)).toEqual(['Üçüncü alıntı', 'İkinci alıntı', 'Birinci alıntı']);
     expect($('#count').textContent).toBe('3');
-  });
-
-  it('bu sayfada not yoksa otomatik olarak "Tümü" görünümüne geçer', async () => {
-    await seed();
-    await openPopup('https://hic-notu-yok.com/');
-    expect(cards()).toHaveLength(3);
-    expect($('#scopeAll').classList.contains('active')).toBe(true);
-  });
-
-  it('sekme URL’si okunamıyorsa çökmez', async () => {
-    await seed();
-    vi.resetModules();
-    mock.chrome.tabs.query.mockResolvedValue([]);
-    await import('../src/popup/popup');
-    await flush();
-    expect(cards()).toHaveLength(3);
   });
 
   it('kaynak linki text fragment içerir ve yeni sekmede açılır', async () => {
@@ -139,22 +122,11 @@ describe('arama', () => {
     expect(cards()).toHaveLength(3);
   });
 
-  it('"Bu sayfa / Tümü" geçişi çalışır', async () => {
-    await seed();
-    await openPopup('https://ornek.com/a');
-    expect(cards()).toHaveLength(2);
-    $('#scopeAll').click();
-    expect(cards()).toHaveLength(3);
-    $('#scopePage').click();
-    expect(cards()).toHaveLength(2);
-  });
-
-  it('etikete tıklayınca aramayı doldurur ve "Tümü"nde filtreler', async () => {
+  it('etikete tıklayınca aramayı doldurur ve filtreler', async () => {
     await seed();
     await openPopup('https://ornek.com/a');
     button('#okuma')!.click();
     expect($<HTMLInputElement>('#search').value).toBe('#okuma');
-    expect($('#scopeAll').classList.contains('active')).toBe(true);
     expect(texts()).toEqual(['Birinci alıntı']);
   });
 
@@ -255,7 +227,7 @@ describe('silme', () => {
     del.click();
     await flush();
     expect(await listNotes()).toHaveLength(2);
-    expect(cards()).toHaveLength(1);
+    expect(cards()).toHaveLength(2);
   });
 
   it('onay 2,5 sn içinde verilmezse geri alınır', async () => {
@@ -304,11 +276,14 @@ describe('dışa/içe aktarma', () => {
   it('.md yalnızca görünen (filtrelenmiş) notları indirir', async () => {
     await seed();
     await openPopup('https://ornek.com/a');
+    const search = $<HTMLInputElement>('#search');
+    search.value = '#okuma';
+    search.dispatchEvent(new Event('input'));
     $('#exportMd').click();
     expect(downloads[0]?.name).toMatch(/^notlar-\d{4}-\d{2}-\d{2}\.md$/);
     const md = await blobs[0]!.text();
     expect(md).toContain('Birinci alıntı');
-    expect(md).toContain('Üçüncü alıntı');
+    expect(md).not.toContain('Üçüncü alıntı');
     expect(md).not.toContain('İkinci alıntı');
   });
 

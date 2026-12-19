@@ -26,6 +26,7 @@ Bir yazıdan alıntı kopyaladığında genellikle yalnızca metni alırsın; ne
 ## Özellikler
 
 **Kaydetme**
+- Üstteki **+** düğmesiyle sayfadan seçmeden, elle not ekle.
 - Metni seçip **sağ tık → Seçili metni not al** ya da **`Alt+Shift+S`** ile kaydet.
 - Satır sonları korunur; `iframe` içindeki seçimler de çalışır.
 - Sayfada küçük bir "Not kaydedildi ✓" bildirimi görünür.
@@ -38,12 +39,12 @@ Bir yazıdan alıntı kopyaladığında genellikle yalnızca metni alırsın; ne
 - Her nota **yorum** ve **etiket** ekle (`Ctrl+Enter` kaydeder, `Esc` vazgeçer).
 - **Sabitle** 📌 ile önemli notlar listenin en üstünde kalır.
 - Kartın sağ üstündeki **`⋮⋮`** tutamacından **sürükleyip bırakarak** notları istediğin sıraya diz. Sabitli ve sabitsiz notlar kendi gruplarında sıralanır; yeni notlar her zaman en üstte başlar.
+- **Geri dönüşüm kutusu:** silinen notlar 30 gün saklanır; geri yüklenebilir ya da kalıcı silinebilir.
 - **Toplu seçim:** *Seç* ile moda gir; seçili notları toplu sabitle, Markdown olarak indir ya da sil (iki adımlı onay). İşlemler yalnızca ekranda görünen seçili notlara uygulanır.
 
 **Bulma**
 - Metin, yorum, başlık, adres ve etiketlerde arar; Türkçe büyük/küçük harf duyarsızdır (`İ/i`, `I/ı`).
 - `#etiket` yazarak yalnızca etiketlerde ara; bir etikete tıklayınca o etikete göre süzülür.
-- **Bu sayfa / Tümü** geçişiyle yalnızca açık sayfanın notlarını gör.
 
 **Dışa aktarma ve yedek**
 - **Markdown** (Obsidian / Notion uyumlu, sayfaya göre gruplu).
@@ -51,17 +52,21 @@ Bir yazıdan alıntı kopyaladığında genellikle yalnızca metni alırsın; ne
 - Kartlardaki **Kopyala** düğmesi, alıntıyı kaynak linkiyle Markdown olarak panoya koyar.
 
 **Görünüm**
-- Açık ve koyu tema (sistem ayarını izler).
+- Beş renk teması: Orman (varsayılan), Indigo, Kehribar, Okyanus, Gül. Üstteki **palet** simgesinden seçilir.
+- Açık ve koyu görünüm: varsayılan olarak sistem ayarını izler, üstteki **ay / güneş** düğmesiyle değiştirilebilir.
 - `Alt+Shift+N` ile popup'ı klavyeden aç.
 
 <div align="center">
 <img src="docs/screenshots/secim.png" alt="Toplu seçim modu" width="300">
 <br><sub>Toplu seçim modu</sub>
+<br><br>
+<img src="docs/screenshots/tema.png" alt="Renk teması menüsü" width="300">
+<br><sub>Renk temaları</sub>
 </div>
 
 ## Kurulum
 
-Eklenti henüz Chrome Web Store'da değil; kaynak koddan kurulur. **Node.js 18 veya üzeri** gerekir.
+Eklenti Chrome Web Store'da yayında. Geliştirmek için kaynak koddan da kurabilirsin. **Node.js 18 veya üzeri** gerekir.
 
 ```bash
 git clone https://github.com/DorukhanBekdur/alinti-defteri.git
@@ -91,7 +96,10 @@ Ardından Chrome'da:
 | Sıralamak | `⋮⋮` tutamacından sürükle (arama yaparken kapalıdır) |
 | Birçok notla işlem yapmak | Üstte **Seç** → notları işaretle → eylem çubuğu |
 | Silmek | 🗑️ simgesi → **Emin misin?** yazısı çıkınca tekrar tıkla |
-| Yedek almak / yüklemek | Üstte **Yedekle** / **Yükle** |
+| Silineni geri almak | Üstteki çöp kutusu simgesi → **Geri yükle** (notlar 30 gün saklanır) |
+| Yedek almak / yüklemek | **⚙ Ayarlar** menüsü → **Yedekle** / **Yükle** |
+| Markdown indirmek | **⚙ Ayarlar** menüsü → **Markdown olarak indir** |
+| Renk temasını değiştirmek | **Palet** simgesi → temayı seç |
 
 Kısayolları `chrome://extensions/shortcuts` adresinden değiştirebilirsin.
 
@@ -151,10 +159,10 @@ npm run check        # tip kontrolü + testler + build
 ```
 src/
   background/index.ts   Service worker: sağ tık menüsü, kısayol, seçimi okuma, bildirim
-  popup/                Arayüz (vanilla TS, framework yok): popup.ts, popup.html, popup.css
+  popup/                Arayüz (vanilla TS, framework yok): popup.ts, theme.ts, popup.html, popup.css
   shared/
     types.ts            Note modeli, doğrulama, sıralama, etiket/URL yardımcıları
-    storage.ts          chrome.storage.local erişim katmanı
+    storage.ts          chrome.storage.local erişim katmanı (notlar ve geri dönüşüm kutusu)
     markdown.ts         Markdown dışa aktarma ve kopyalama
     textFragment.ts     #:~:text= linkleri
 public/                 manifest.json ve simgeler

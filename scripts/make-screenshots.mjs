@@ -55,4 +55,8 @@ await shoot('light', 'secim', async (page) => {
   await page.locator('.pick').nth(0).check();
   await page.locator('.pick').nth(2).check();
 });
+await shoot('light', 'tema', async (page) => {
+  await page.click('#themeBtn');
+  await page.click('button.theme[data-theme="okyanus"]');
+});
 console.log('Ekran görüntüleri üretildi → docs/screenshots/');

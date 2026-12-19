@@ -13,20 +13,57 @@
         <span id="count" class="count"></span>
       </div>
       <div class="menu">
-        <button id="selectToggle" class="ghost" title="Birden fazla not seç">Seç</button>
-        <button id="exportMd" class="ghost" title="Markdown olarak indir">.md</button>
-        <button id="exportJson" class="ghost" title="Yedek al (JSON)">Yedekle</button>
-        <button id="importBtn" class="ghost" title="Yedekten geri yükle">Yükle</button>
-        <input id="importFile" type="file" accept="application/json,.json" hidden />
+        <button id="addBtn" class="ghost more" title="Yeni not ekle" aria-label="Yeni not ekle">
+          <!-- Lucide "plus" (ISC lisansı) -->
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+        </button>
+        <button id="trashBtn" class="ghost more" title="Geri dönüşüm kutusu" aria-label="Geri dönüşüm kutusu" aria-pressed="false">
+          <!-- Lucide "trash-2" (ISC lisansı) -->
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg>
+        </button>
+        <button id="modeBtn" class="ghost more" title="Koyu görünüme geç" aria-label="Koyu görünüme geç">
+          <!-- Lucide "moon" ve "sun" (ISC lisansı) -->
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button id="themeBtn" class="ghost more" title="Renk teması" aria-label="Renk teması" aria-haspopup="true" aria-expanded="false">
+          <!-- Lucide "palette" (ISC lisansı) -->
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z"/><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/></svg>
+        </button>
+        <div id="themeMenu" class="dropdown" role="group" aria-label="Renk teması" hidden>
+          <button class="item theme" data-theme="orman"><span class="swatch"></span>Orman</button>
+          <button class="item theme" data-theme="indigo"><span class="swatch"></span>Indigo</button>
+          <button class="item theme" data-theme="kehribar"><span class="swatch"></span>Kehribar</button>
+          <button class="item theme" data-theme="okyanus"><span class="swatch"></span>Okyanus</button>
+          <button class="item theme" data-theme="gul"><span class="swatch"></span>Gül</button>
+        </div>
+        <button id="moreBtn" class="ghost more" title="Ayarlar" aria-label="Ayarlar" aria-haspopup="true" aria-expanded="false">
+          <!-- Lucide "settings" (ISC lisansı) -->
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <div id="moreMenu" class="dropdown" hidden>
+          <button id="exportMd" class="item">Markdown olarak indir</button>
+          <button id="exportJson" class="item">Yedekle</button>
+          <button id="importBtn" class="item">Yükle</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden />
+        </div>
       </div>
     </header>
 
     <div class="controls">
-      <input id="search" type="search" placeholder="Notlarda, etiketlerde ara…" autocomplete="off" />
-      <div class="scope" role="tablist">
-        <button id="scopePage" role="tab" class="active">Bu sayfa</button>
-        <button id="scopeAll" role="tab">Tümü</button>
+      <button id="selectToggle" class="ghost" title="Birden fazla not seç">Seç</button>
+      <div class="search-box">
+        <!-- Lucide "search" (ISC lisansı) -->
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" type="search" placeholder="Notlarda, etiketlerde ara…" autocomplete="off" />
       </div>
+    </div>
+
+    <div id="trashbar" class="trashbar" hidden>
+      <button id="trashBack" class="ghost">← Notlar</button>
+      <span class="bulk-count">Silinenler 30 gün saklanır</span>
+      <span class="spacer"></span>
+      <button id="trashEmpty" class="ghost danger">Kutuyu boşalt</button>
     </div>
 
     <div id="bulkbar" class="bulkbar" hidden>

@@ -1,4 +1,4 @@
-// Chrome Web Store görsellerini üretir: docs/store/screenshot-{1,2,3}.png (1280x800) ve promo-small.png (440x280).
+// Chrome Web Store görsellerini üretir: docs/store/screenshot-{1,2,3,4}.png (1280x800) ve promo-small.png (440x280).
 // Önce `node scripts/make-screenshots.mjs` ile popup görüntüleri üretilmiş olmalı.
 import { chromium } from 'playwright-core';
 import { readFile } from 'node:fs/promises';
@@ -16,8 +16,9 @@ const themes = {
 
 const slides = [
   { file: 'screenshot-1.png', theme: 'light', img: 'docs/screenshots/acik.png', title: 'Seç. Kaydet.<br>Kaynağına dön.', sub: 'Metni kaynağıyla birlikte tek hareketle kaydet. Tıklayınca sayfa alıntıya kaydırılır ve vurgulanır.', chips: ['Sağ tık ya da Alt+Shift+S', 'Satır sonları korunur', 'iframe desteği'] },
-  { file: 'screenshot-2.png', theme: 'dark', img: 'docs/screenshots/koyu.png', title: 'Sabitle, sürükle,<br>sırala.', sub: 'Önemli notları üste sabitle, tutamaçtan sürükleyerek istediğin sıraya diz. Etiketle ve anında ara.', chips: ['Yorum ve etiket', '#etiket ile arama', 'Açık / koyu tema'] },
+  { file: 'screenshot-2.png', theme: 'dark', img: 'docs/screenshots/koyu.png', title: 'Sabitle, sürükle,<br>sırala.', sub: 'Önemli notları üste sabitle, tutamaçtan sürükleyerek istediğin sıraya diz. Etiketle ve anında ara.', chips: ['Yorum ve etiket', '#etiket ile arama', 'Geri dönüşüm kutusu'] },
   { file: 'screenshot-3.png', theme: 'light', img: 'docs/screenshots/secim.png', title: 'Toplu seç,<br>dışa aktar.', sub: 'Birçok notu aynı anda sabitle, Markdown olarak indir ya da sil. JSON ile yedekle.', chips: ['Markdown (Obsidian / Notion)', 'JSON yedek', 'Veriler yalnızca cihazında'] },
+  { file: 'screenshot-4.png', theme: 'light', img: 'docs/screenshots/tema.png', title: 'Kendi rengini<br>seç.', sub: 'Beş renk teması, açık ve koyu görünüm. Sayfadan seçmeden de + ile not ekle.', chips: ['5 renk teması', 'Açık / koyu', 'Elle not ekleme'] },
 ];
 
 const slideHtml = (s, img) => {

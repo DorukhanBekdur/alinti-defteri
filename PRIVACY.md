@@ -1,6 +1,6 @@
 # Gizlilik Politikası · Privacy Policy
 
-**Alıntı Defteri** · Son güncelleme / Last updated: 7 Aralık 2026
+**Alıntı Defteri** · Son güncelleme / Last updated: 19 Aralık 2026
 
 ## Türkçe
 
@@ -25,7 +25,7 @@ Hesap oluşturman gerekmez. Eklenti analitik, izleme, çerez ya da kullanıcı k
 - `storage` ve `unlimitedStorage`: notları yerel olarak saklamak.
 
 ### Verilerini yönetme
-Notlarını eklentinin içinden istediğin zaman silebilir, **JSON** ya da **Markdown** olarak dışa aktarabilirsin. Eklentiyi kaldırdığında yerel veriler de silinir.
+Notlarını eklentinin içinden istediğin zaman silebilir, **JSON** ya da **Markdown** olarak dışa aktarabilirsin. Sildiğin notlar, geri alabilmen için cihazındaki geri dönüşüm kutusunda 30 gün tutulur; süresi dolanlar kutu bir sonraki açılışta temizlenirken kalıcı olarak silinir, istersen beklemeden sen de silebilirsin. Eklentiyi kaldırdığında yerel veriler de silinir.
 
 ### Değişiklikler ve iletişim
 Bu politika değişirse bu sayfa güncellenir. Sorular için: <https://github.com/DorukhanBekdur/alinti-defteri/issues>
@@ -42,6 +42,6 @@ Alıntı Defteri ("Quote Notebook") is a Chrome extension that saves text you se
 
 **Permissions.** `contextMenus` (the context-menu item); `activeTab` and `scripting` (read the selection and show a confirmation, only after you trigger the command; no persistent site access); `storage` and `unlimitedStorage` (keep notes locally).
 
-**Your control.** Delete notes at any time, or export them as JSON or Markdown. Uninstalling the extension removes the local data.
+**Your control.** Delete notes at any time, or export them as JSON or Markdown. Deleted notes stay in an on-device recycle bin for 30 days so you can restore them; expired ones are permanently removed the next time the extension popup is opened, and you can remove them earlier yourself. Uninstalling the extension removes the local data.
 
 **Contact.** <https://github.com/DorukhanBekdur/alinti-defteri/issues>

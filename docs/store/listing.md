@@ -29,8 +29,10 @@ NASIL ÇALIŞIR
 • Yorum ve etiket ekle; #etiket yazarak yalnızca etiketlerde ara.
 • Önemli notları sabitle, tutamaçtan sürükleyip bırakarak istediğin sıraya diz.
 • Toplu seçimle birçok notu aynı anda sabitle, dışa aktar veya sil.
+• + düğmesiyle sayfadan seçmeden elle not ekle.
+• Silinen notları geri dönüşüm kutusundan 30 gün içinde geri al.
 • Notları Obsidian ve Notion uyumlu Markdown olarak dışa aktar; JSON yedeği al ve geri yükle.
-• Açık ve koyu tema; Alt+Shift+N ile popup'ı klavyeden aç.
+• Beş renk teması, açık ve koyu görünüm; Alt+Shift+N ile popup'ı klavyeden aç.
 
 GİZLİLİK
 • Notların yalnızca kendi tarayıcında, yerel olarak saklanır.
@@ -38,6 +40,14 @@ GİZLİLİK
 • Siteler üzerinde kalıcı erişim istemez; sayfaya yalnızca sen kaydetme komutunu verdiğinde erişir.
 
 Açık kaynaktır (MIT): https://github.com/DorukhanBekdur/alinti-defteri
+
+## Yenilikler (0.3.0)
+
+• Elle not ekleme (+)
+• Geri dönüşüm kutusu: silinen notlar 30 gün saklanır
+• Beş renk teması ve açık/koyu düğmesi
+• Sadeleşen üst çubuk: dışa aktarma ve yedek çark menüsünde
+• "Bu sayfa / Tümü" geçişi kaldırıldı; tüm notlar tek listede
 
 ## Gizlilik sekmesi
 
@@ -62,6 +72,6 @@ Kullanıcının web sayfalarında seçtiği metni, kaynak sayfa bilgisiyle birli
 
 | Dosya | Kullanım |
 |---|---|
-| `screenshot-1.png`, `screenshot-2.png`, `screenshot-3.png` | Ekran görüntüleri (1280×800) |
+| `screenshot-1.png` … `screenshot-4.png` | Ekran görüntüleri (1280×800) |
 | `promo-small.png` | Küçük tanıtım kutusu (440×280) |
 | `../../public/icons/icon128.png` | Mağaza simgesi (128×128) |

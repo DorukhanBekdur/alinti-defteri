@@ -1,15 +1,16 @@
 import { formatDate, noteToQuote, notesToMarkdown } from '../shared/markdown';
-import { deleteNote, deleteNotes, importNotes, listNotes, onNotesChanged, setOrder, updateNote, updateNotes } from '../shared/storage';
+import { addNote, deleteNote, deleteNotes, importNotes, listNotes, listTrash, onNotesChanged, purgeNotes, restoreNote, setOrder, updateNote, updateNotes, type TrashedNote } from '../shared/storage';
 import { buildTextFragmentUrl } from '../shared/textFragment';
-import { moveInOrder, normalizeUrl, parseTags, type Note } from '../shared/types';
-
-type Scope = 'page' | 'all';
+import { moveInOrder, parseTags, type Note } from '../shared/types';
+import { applyMode, applyTheme, loadMode, loadTheme, saveTheme, toggleMode, watchSystemMode } from './theme';
 
 const state = {
   notes: [] as Note[],
+  trash: [] as TrashedNote[],
+  showTrash: false,
+  /** Açık olan "yeni not" formu. Öğe saklanır ki yeniden çizimde yazılanlar kaybolmasın. */
+  addForm: null as HTMLElement | null,
   query: '',
-  scope: 'page' as Scope,
-  currentUrl: '',
   editingId: null as string | null,
   selectMode: false,
   selected: new Set<string>(),
@@ -37,7 +38,6 @@ const lower = (s: string) => s.toLocaleLowerCase('tr');
 function visibleNotes(): Note[] {
   const q = lower(state.query.trim());
   return state.notes.filter((n) => {
-    if (state.scope === 'page' && n.url !== state.currentUrl) return false;
     if (!q) return true;
     if (q.startsWith('#')) return n.tags.some((t) => t.startsWith(q.slice(1)));
     return [n.text, n.comment, n.title, n.url, ...n.tags].some((f) => lower(f).includes(q));
@@ -45,30 +45,153 @@ function visibleNotes(): Note[] {
 }
 
 /** Sürükleme yalnızca süzülmemiş listede, seçim/düzenleme modunda değilken açıktır. */
-const canDrag = () => !state.query.trim() && !state.selectMode && state.editingId === null;
+const canDrag = () => !state.query.trim() && !state.selectMode && state.editingId === null && !state.addForm;
 
 function render(): void {
   const notes = visibleNotes();
   countEl.textContent = state.notes.length ? `${state.notes.length}` : '';
   listEl.replaceChildren();
   updateBulkBar();
+  $('trashbar').hidden = !state.showTrash;
+  document.querySelector<HTMLElement>('.controls')!.hidden = state.showTrash;
+  $('trashBtn').setAttribute('aria-pressed', String(state.showTrash));
+  if (state.showTrash) return renderTrash();
 
-  if (notes.length === 0) {
-    const pageEmpty = state.scope === 'page' && !state.query;
+  if (state.addForm) listEl.append(state.addForm);
+
+  if (notes.length === 0 && !state.addForm) {
     listEl.append(
       h(
         'div',
         { className: 'empty' },
         h('strong', {
-          textContent: state.query ? 'Sonuç bulunamadı' : pageEmpty ? 'Bu sayfada henüz not yok' : 'Henüz not yok',
+          textContent: state.query ? 'Sonuç bulunamadı' : 'Henüz not yok',
         }),
-        state.query ? 'Farklı bir kelime ya da #etiket dene.' : 'Bir metin seç ve sağ tıkla.',
+        state.query ? 'Farklı bir kelime ya da #etiket dene.' : 'Bir metin seç ve sağ tıkla ya da + ile ekle.',
       ),
     );
     return;
   }
 
   for (const note of notes) listEl.append(state.editingId === note.id ? editCard(note) : viewCard(note));
+}
+
+function renderTrash(): void {
+  $<HTMLButtonElement>('trashEmpty').disabled = state.trash.length === 0;
+  if (state.trash.length === 0) {
+    listEl.append(h('div', { className: 'empty' }, h('strong', { textContent: 'Kutu boş' }), 'Sildiğin notlar burada görünür.'));
+    return;
+  }
+  for (const note of state.trash) listEl.append(trashCard(note));
+}
+
+function trashCard(note: TrashedNote): HTMLElement {
+  const restore = h('button', { className: 'ghost', textContent: 'Geri yükle' });
+  restore.addEventListener('click', async () => {
+    await restoreNote(note.id);
+    await refresh();
+  });
+  const purge = h('button', { className: 'ghost danger', textContent: 'Kalıcı sil' });
+  confirmTwice(purge, 'Emin misin?', async () => {
+    await purgeNotes([note.id]);
+    await refresh();
+  });
+  return h(
+    'article',
+    { className: 'card' },
+    h('blockquote', { textContent: note.text }),
+    note.comment ? h('p', { className: 'comment', textContent: note.comment }) : null,
+    h('span', { className: 'source none', textContent: note.title || 'Kaynak bilinmiyor' }),
+    h(
+      'div',
+      { className: 'row' },
+      h('span', { className: 'date', textContent: `Silindi: ${formatDate(note.deletedAt)}` }),
+      h('div', { className: 'actions' }, restore, purge),
+    ),
+  );
+}
+
+/** İki adımlı onay: ilk tık uyarır, 2,5 sn içinde ikinci tık işlemi yapar. */
+function confirmTwice(btn: HTMLButtonElement, question: string, action: () => Promise<void>): void {
+  const label = btn.textContent;
+  let timer = 0;
+  btn.addEventListener('click', async () => {
+    if (btn.textContent !== question) {
+      btn.textContent = question;
+      timer = window.setTimeout(() => (btn.textContent = label), 2500);
+      return;
+    }
+    clearTimeout(timer);
+    btn.textContent = label;
+    await action();
+  });
+}
+
+function newNoteForm(): HTMLElement {
+  const text = h('textarea', { rows: 3, placeholder: 'Notun…' });
+  const title = h('input', { placeholder: 'Kaynak (isteğe bağlı): kitap, kişi, ders…' });
+  const comment = h('textarea', { rows: 2, placeholder: 'Yorumun… (isteğe bağlı)' });
+  const tags = h('input', { placeholder: 'Etiketler (virgülle): iş, okuma' });
+  const saveBtn = h('button', { className: 'primary', textContent: 'Kaydet', disabled: true });
+  const cancelBtn = h('button', { className: 'ghost', textContent: 'Vazgeç' });
+  text.addEventListener('input', () => (saveBtn.disabled = !text.value.trim()));
+
+  const close = () => {
+    state.addForm = null;
+    render();
+  };
+  const save = async () => {
+    if (!text.value.trim() || saveBtn.disabled) return;
+    saveBtn.disabled = true; // çift tıklama aynı notu iki kez eklemesin
+    await addNote({
+      text: text.value,
+      url: '',
+      title: title.value.trim() || 'Elle eklendi',
+      comment: comment.value.trim(),
+      tags: parseTags(tags.value),
+    });
+    state.addForm = null;
+    searchEl.value = state.query = ''; // yeni not süzgece takılmasın
+    await refresh();
+  };
+  saveBtn.addEventListener('click', () => void save());
+  cancelBtn.addEventListener('click', close);
+
+  const form = h(
+    'article',
+    { className: 'card edit add' },
+    text,
+    title,
+    comment,
+    tags,
+    h('div', { className: 'row' }, h('span'), h('div', { className: 'actions' }, cancelBtn, saveBtn)),
+  );
+  form.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void save();
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+    }
+  });
+  return form;
+}
+
+function openAddForm(): void {
+  state.addForm ??= newNoteForm();
+  state.showTrash = false;
+  state.selectMode = false;
+  state.selected.clear();
+  state.editingId = null;
+  disarmBulkDelete();
+  render();
+  listEl.scrollTop = 0;
+  state.addForm.querySelector('textarea')!.focus();
+}
+
+function setShowTrash(on: boolean): void {
+  state.showTrash = on;
+  state.addForm = null;
+  setSelectMode(false); // seçim ve düzenleme durumunu sıfırlayıp yeniden çizer
 }
 
 // Simgeler: Lucide (ISC lisansı), 24x24, çizgi tabanlı.
@@ -113,7 +236,7 @@ function viewCard(note: Note): HTMLElement {
   // Adresi olmayan notlar (ör. chrome:// sayfasından alınanlar) için tıklanamaz bir etiket gösterilir.
   const source = note.url
     ? h('a', { className: 'source', href: buildTextFragmentUrl(note.url, note.text), textContent: note.title || note.url, title: note.url })
-    : h('span', { className: 'source none', textContent: note.title || 'Kaynak bilinmiyor', title: 'Bu not, sayfa adresi alınamadığı için kaynaksız kaydedildi (ör. chrome:// sayfaları).' });
+    : h('span', { className: 'source none', textContent: note.title || 'Kaynak bilinmiyor', title: 'Bu notun bir sayfa bağlantısı yok.' });
   if (source instanceof HTMLAnchorElement) {
     source.addEventListener('click', (e) => {
       e.preventDefault();
@@ -129,7 +252,7 @@ function viewCard(note: Note): HTMLElement {
           const b = h('button', { className: 'tag', textContent: `#${t}`, title: 'Bu etikete göre filtrele' });
           b.addEventListener('click', () => {
             searchEl.value = state.query = `#${t}`;
-            setScope('all');
+            render();
           });
           return b;
         }),
@@ -312,6 +435,7 @@ function updateBulkBar(): void {
 
 function setSelectMode(on: boolean): void {
   state.selectMode = on;
+  if (on) state.addForm = null;
   state.selected.clear();
   state.editingId = null;
   disarmBulkDelete();
@@ -359,13 +483,6 @@ function editCard(note: Note): HTMLElement {
   return card;
 }
 
-function setScope(scope: Scope): void {
-  state.scope = scope;
-  $('scopePage').classList.toggle('active', scope === 'page');
-  $('scopeAll').classList.toggle('active', scope === 'all');
-  render();
-}
-
 function download(filename: string, content: string, type: string): void {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = h('a', { href: url, download: filename });
@@ -375,29 +492,71 @@ function download(filename: string, content: string, type: string): void {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+/** Başlıktaki açılır menüler: [açan düğme, menü]. Aynı anda yalnızca biri açıktır. */
+const MENUS = [
+  ['themeBtn', 'themeMenu'],
+  ['moreBtn', 'moreMenu'],
+] as const;
+
+/** Verilen menüyü açar, diğerlerini kapatır; `null` hepsini kapatır. */
+function openMenu(menuId: string | null): void {
+  for (const [btnId, id] of MENUS) {
+    $(id).hidden = id !== menuId;
+    $(btnId).setAttribute('aria-expanded', String(id === menuId));
+  }
+}
+
+function initMenus(): void {
+  for (const [btnId, id] of MENUS) {
+    $(btnId).addEventListener('click', () => openMenu($(id).hidden ? id : null));
+  }
+  document.addEventListener('click', (e) => {
+    const target = e.target as Node;
+    const inside = MENUS.some((pair) => pair.some((id) => $(id).contains(target)));
+    if (!inside && target !== $('importFile')) openMenu(null);
+  });
+  document.addEventListener('keydown', (e) => {
+    const open = MENUS.find(([, id]) => !$(id).hidden);
+    if (e.key !== 'Escape' || !open) return;
+    e.preventDefault(); // popup'ın kapanmasını engelle, yalnızca menüyü kapat
+    openMenu(null);
+    $(open[0]).focus();
+  });
+  // "Yükle" menüyü açık bırakır: sonuç (+N / Geçersiz) düğmenin üstünde gösterilir.
+  for (const id of ['exportMd', 'exportJson']) $(id).addEventListener('click', () => openMenu(null));
+  for (const b of $('themeMenu').querySelectorAll<HTMLButtonElement>('button.theme')) {
+    b.addEventListener('click', () => saveTheme(b.dataset.theme));
+  }
+  $('modeBtn').addEventListener('click', toggleMode);
+}
+
 async function refresh(): Promise<void> {
   state.notes = await listNotes();
+  state.trash = await listTrash();
   const existing = new Set(state.notes.map((n) => n.id));
   for (const id of state.selected) if (!existing.has(id)) state.selected.delete(id);
   render();
 }
 
 async function init(): Promise<void> {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  state.currentUrl = tab?.url ? normalizeUrl(tab.url) : '';
+  applyTheme(loadTheme()); // ilk await'ten önce: renk sıçraması olmasın
+  applyMode(loadMode());
+  watchSystemMode();
+  initMenus();
 
   await refresh();
-  // Bu sayfada not yoksa doğrudan tüm notları göster.
-  if (!state.notes.some((n) => n.url === state.currentUrl)) setScope('all');
-
   searchEl.addEventListener('input', () => {
     state.query = searchEl.value;
     render();
   });
-  $('scopePage').addEventListener('click', () => setScope('page'));
-  $('scopeAll').addEventListener('click', () => setScope('all'));
-
   $('selectToggle').addEventListener('click', () => setSelectMode(!state.selectMode));
+  $('addBtn').addEventListener('click', openAddForm);
+  $('trashBtn').addEventListener('click', () => setShowTrash(!state.showTrash));
+  $('trashBack').addEventListener('click', () => setShowTrash(false));
+  confirmTwice($<HTMLButtonElement>('trashEmpty'), 'Emin misin?', async () => {
+    await purgeNotes(state.trash.map((n) => n.id));
+    await refresh();
+  });
   bulk.all.addEventListener('click', () => {
     const visible = visibleNotes();
     const allPicked = visible.length > 0 && selectedNotes().length === visible.length;

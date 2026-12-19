@@ -335,6 +335,7 @@ await check('düzenleme sırasında arka planda eklenen not, düzenleme bitince 
   await until(async () => (await popup.locator('#list .card', { hasText: 'Bu bir giriş' }).count()) === 1, 'yeni not listede');
 });
 await check('Markdown dışa aktarma dosyası iner ve içerik doğru', async () => {
+  await popup.click('#moreBtn');
   const [dl] = await Promise.all([popup.waitForEvent('download'), popup.click('#exportMd')]);
   assert(/^notlar-\d{4}-\d{2}-\d{2}\.md$/.test(dl.suggestedFilename()), dl.suggestedFilename());
   const md = await readFile(await dl.path(), 'utf8');
@@ -342,6 +343,7 @@ await check('Markdown dışa aktarma dosyası iner ve içerik doğru', async () 
 });
 let backupPath;
 await check('JSON yedeği iner', async () => {
+  await popup.click('#moreBtn');
   const [dl] = await Promise.all([popup.waitForEvent('download'), popup.click('#exportJson')]);
   backupPath = path.join(tmp, 'yedek.json');
   await dl.saveAs(backupPath);
